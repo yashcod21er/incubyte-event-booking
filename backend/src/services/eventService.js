@@ -291,4 +291,45 @@ const deleteEvent = async (eventId) => {
 
   return event;
 };
-module.exports = {createEvent, getUpcomingEvents, searchEvents, updateEvent, deleteEvent};
+const addSeats = async (eventId, seats) => {
+  // Validate event ID
+  if (!mongoose.isValidObjectId(eventId)) {
+    const error = new Error("Invalid event ID");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Validate seat quantity
+  if (
+    !Number.isInteger(seats) ||
+    seats <= 0
+  ) {
+    const error = new Error(
+      "Seats must be a positive whole number"
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Atomically increase available seats
+  const event = await Event.findByIdAndUpdate(
+    eventId,
+    {
+      $inc: {
+        availableSeats: seats,
+      },
+    },
+    {
+      new: true,
+    }
+  );
+
+  if (!event) {
+    const error = new Error("Event not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return event;
+};
+module.exports = {createEvent, getUpcomingEvents, searchEvents, updateEvent, deleteEvent, addSeats};

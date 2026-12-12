@@ -5,7 +5,8 @@ const {
   getUpcomingEvents,
   searchEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addSeats
 } = require("../controllers/eventController");
 
 const authenticate = require("../middleware/authMiddleware");
@@ -40,6 +41,13 @@ router.put(
   authenticate,
   authorizeAdmin,
   updateEvent
+);
+
+router.post(
+  "/:id/seats",
+  authenticate,
+  authorizeAdmin,
+  addSeats,
 );
 
 router.delete(

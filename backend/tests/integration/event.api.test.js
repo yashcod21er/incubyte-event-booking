@@ -262,3 +262,68 @@ describe("DELETE /api/events/:id", () => {
     expect(response.statusCode).toBe(404);
   });
 });
+
+describe("POST /api/events/:id/seats", () => {
+  let event;
+
+  beforeEach(async () => {
+    event = await Event.create(validEvent);
+  });
+
+  test("should allow admin to add seats", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.event.availableSeats).toBe(550);
+  });
+
+  test("should reject normal users", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/seats`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  test("should reject unauthenticated requests", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/seats`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  test("should reject zero or negative seats", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 0 });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  test("should reject decimal seat quantities", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 10.5 });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  test("should return 404 for a non-existing event", async () => {
+    const missingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app)
+      .post(`/api/events/${missingId}/seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(404);
+  });
+});
