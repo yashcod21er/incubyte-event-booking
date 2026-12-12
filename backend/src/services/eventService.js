@@ -271,5 +271,24 @@ const updateEvent = async (eventId, updates) => {
     throw error;
   }
 };
+const deleteEvent = async (eventId) => {
+  // Validate ID
+  if (!mongoose.isValidObjectId(eventId)) {
+    const error = new Error("Invalid event ID");
+    error.statusCode = 400;
+    throw error;
+  }
 
-module.exports = {createEvent, getUpcomingEvents, searchEvents, updateEvent };
+  // Find and delete event
+  const event = await Event.findByIdAndDelete(eventId);
+
+  // Check if event exists
+  if (!event) {
+    const error = new Error("Event not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return event;
+};
+module.exports = {createEvent, getUpcomingEvents, searchEvents, updateEvent, deleteEvent};

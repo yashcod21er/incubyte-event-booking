@@ -216,3 +216,49 @@ describe("PUT /api/events/:id", () => {
     expect(response.statusCode).toBe(409);
   });
 });
+
+describe("DELETE /api/events/:id", () => {
+  let event;
+
+  beforeEach(async () => {
+    event = await Event.create(validEvent);
+  });
+
+  test("should allow admin to delete an event", async () => {
+    const response = await request(app)
+      .delete(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+
+    const deletedEvent = await Event.findById(event._id);
+
+    expect(deletedEvent).toBeNull();
+  });
+
+  test("should reject normal users", async () => {
+    const response = await request(app)
+      .delete(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  test("should reject unauthenticated requests", async () => {
+    const response = await request(app)
+      .delete(`/api/events/${event._id}`);
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  test("should return 404 for a non-existing event", async () => {
+    const missingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app)
+      .delete(`/api/events/${missingId}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(404);
+  });
+});

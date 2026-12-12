@@ -56,4 +56,17 @@ const updateEvent = async (req, res, next) => {
     return next(error);
   }
 };
-module.exports = { createEvent, getUpcomingEvents, searchEvents, updateEvent };
+const deleteEvent = async (req, res, next) => {
+  try {
+    const event = await eventService.deleteEvent(req.params.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: { event },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+module.exports = { createEvent, getUpcomingEvents, searchEvents, updateEvent, deleteEvent };
