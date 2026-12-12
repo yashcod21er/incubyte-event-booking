@@ -15,6 +15,20 @@ const userToken = jwt.sign(
   process.env.JWT_SECRET,
   { expiresIn: "1h" },
 );
+const adminToken = jwt.sign(
+  { userId: "test-admin", role: "admin" },
+  process.env.JWT_SECRET,
+  { expiresIn: "1h" },
+);
+const validEvent = {
+  eventCode: "EVT301",
+  name: "Coldplay Concert",
+  venue: "Pune",
+  category: "concert",
+  dateTime: new Date("2027-01-15T18:00:00Z"),
+  ticketPrice: 2500,
+  availableSeats: 500,
+};
 
 jest.setTimeout(30000);
 
@@ -23,11 +37,12 @@ beforeAll(async () => {
   await mongoose.connect(mongoServer.getUri(), {
     runtimeAdapters: { os },
   });
+  await Event.init();
 });
 
 afterEach(async () => {
   if (mongoose.connection.readyState === 1) {
-    await mongoose.connection.dropDatabase();
+    await Event.deleteMany({});
   }
 });
 
@@ -130,5 +145,74 @@ describe("GET /api/events/search", () => {
       .get("/api/events/search?venue=Pune");
 
     expect(response.statusCode).toBe(401);
+  });
+});
+
+describe("PUT /api/events/:id", () => {
+  let event;
+
+  beforeEach(async () => {
+    event = await Event.create(validEvent);
+  });
+
+  test("should allow admin to update an event", async () => {
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        name: "Updated Coldplay Concert",
+        venue: "Mumbai",
+      });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+
+    expect(response.body.data.event.name)
+      .toBe("Updated Coldplay Concert");
+
+    expect(response.body.data.event.venue)
+      .toBe("Mumbai");
+  });
+
+  test("should reject normal users", async () => {
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ name: "Updated Concert" });
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  test("should reject unauthenticated requests", async () => {
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .send({ name: "Updated Concert" });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  test("should return 404 for a non-existing event", async () => {
+    const missingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app)
+      .put(`/api/events/${missingId}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ name: "Updated Concert" });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  test("should reject duplicate event codes", async () => {
+    const anotherEvent = await Event.create({
+      ...validEvent,
+      eventCode: "EVT999",
+    });
+
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ eventCode: anotherEvent.eventCode });
+
+    expect(response.statusCode).toBe(409);
   });
 });

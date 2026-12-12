@@ -4,6 +4,7 @@ const {
   createEvent,
   getUpcomingEvents,
   searchEvents,
+  updateEvent,
 } = require("../controllers/eventController");
 
 const authenticate = require("../middleware/authMiddleware");
@@ -31,6 +32,13 @@ router.get(
   "/",
   authenticate,
   getUpcomingEvents
+);
+
+router.put(
+  "/:id",
+  authenticate,
+  authorizeAdmin,
+  updateEvent
 );
 
 module.exports = router;
