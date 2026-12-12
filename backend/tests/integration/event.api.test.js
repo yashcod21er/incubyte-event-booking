@@ -1,3 +1,46 @@
+const request = require("supertest");
+const mongoose = require("mongoose");
+const os = require("node:os");
+const jwt = require("jsonwebtoken");
+const { MongoMemoryServer } = require("mongodb-memory-server");
+
+const app = require("../../src/app");
+const Event = require("../../src/models/Event");
+
+process.env.JWT_SECRET = "test-secret";
+
+let mongoServer;
+const userToken = jwt.sign(
+  { userId: "test-user", role: "user" },
+  process.env.JWT_SECRET,
+  { expiresIn: "1h" },
+);
+
+jest.setTimeout(30000);
+
+beforeAll(async () => {
+  mongoServer = await MongoMemoryServer.create();
+  await mongoose.connect(mongoServer.getUri(), {
+    runtimeAdapters: { os },
+  });
+});
+
+afterEach(async () => {
+  if (mongoose.connection.readyState === 1) {
+    await mongoose.connection.dropDatabase();
+  }
+});
+
+afterAll(async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+
+  if (mongoServer) {
+    await mongoServer.stop();
+  }
+});
+
 describe("GET /api/events/search", () => {
   beforeEach(async () => {
     await Event.create([

@@ -1,14 +1,36 @@
 const express = require("express");
-const authenticate = require("../middleware/authMiddleware");
-const authorizeAdmin = require("../middleware/authorizeAdmin");
+
 const {
   createEvent,
   getUpcomingEvents,
+  searchEvents,
 } = require("../controllers/eventController");
+
+const authenticate = require("../middleware/authMiddleware");
+const authorizeAdmin = require("../middleware/authorizeAdmin");
 
 const router = express.Router();
 
-router.get("/", authenticate, getUpcomingEvents);
-router.post("/", authenticate, authorizeAdmin, createEvent);
+// Create event - Admin only
+router.post(
+  "/",
+  authenticate,
+  authorizeAdmin,
+  createEvent
+);
+
+// Search events - Authenticated users
+router.get(
+  "/search",
+  authenticate,
+  searchEvents
+);
+
+// View upcoming events
+router.get(
+  "/",
+  authenticate,
+  getUpcomingEvents
+);
 
 module.exports = router;
