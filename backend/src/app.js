@@ -5,12 +5,14 @@ const authRoutes = require("./routes/authRoutes");
 const errorHandler = require("./middleware/errorHandler");
 const eventRoutes = require("./routes/eventRoutes");
 const app = express();
+const bookingRoutes = require("./routes/bookingRoutes");
 
 // Security and request middleware
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/bookings", bookingRoutes);
 app.use("/api/events", eventRoutes);
 // Health check endpoint
 app.get("/api/health", (req, res) => {

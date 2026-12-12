@@ -8,7 +8,9 @@ const {
   deleteEvent,
   addSeats
 } = require("../controllers/eventController");
-
+const {
+  bookTickets,
+} = require("../controllers/bookingController");
 const authenticate = require("../middleware/authMiddleware");
 const authorizeAdmin = require("../middleware/authorizeAdmin");
 
@@ -57,4 +59,9 @@ router.delete(
   deleteEvent
 );
 
+router.post(
+  "/:id/book",
+  authenticate,
+  bookTickets
+);
 module.exports = router;
