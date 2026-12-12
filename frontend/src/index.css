@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  /* Surfaces step up from the page to cards to controls. */
+  --color-night: #0c0d12;
+  --color-surface: #16181f;
+  --color-raised: #21242d;
+  --color-line: #313541;
+
+  --color-paper: #f6f6f3;
+  --color-muted: #a6abb8;
+
+  /* The one accent: main actions and tickets. Text on it is always night. */
+  --color-sun: #ffd21f;
+  --color-sun-bright: #ffe26b;
+
+  --color-danger: #ff9b92;
+  --color-danger-fill: #c3342b;
+
+  /* One colour per event category, readable on every surface above. */
+  --color-concert: #ff86b6;
+  --color-conference: #8bb8ff;
+  --color-sports: #6bdc97;
+  --color-workshop: #ffb26b;
+  --color-theatre: #ff968a;
+  --color-comedy: #5fdccf;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-night font-sans text-base text-paper antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold text-balance;
+  }
+
+  button,
+  a,
+  label {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  option {
+    @apply bg-raised text-paper;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 3px;
+  }
+}
+
+@utility page-width {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
