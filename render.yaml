@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Render Blueprint: the API as a web service and the React app as a static site.
+services:
+  - type: web
+    name: event-booking-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.18.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI # Render asks for this; never write it here.
+        sync: false
+
+  - type: web
+    name: event-booking-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && VITE_API_URL="https://$API_HOST/api" npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24.18.0
+      - key: API_HOST
+        fromService:
+          type: web
+          name: event-booking-api
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+    routes:
+      # React Router owns every path that is not a file.
+      - type: rewrite
+        source: /*
+        destination: /index.html
